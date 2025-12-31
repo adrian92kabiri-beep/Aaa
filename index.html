@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🎮 بازی امتیازی — Leaderboard</title>
+<style>
+:root{
+  --bg1:#0f0c29;
+  --bg2:#302b63;
+  --accent:#ff4d6d;
+  --accent2:#7b2ff7;
+  --glass: rgba(255,255,255,0.06);
+  --glass-2: rgba(255,255,255,0.04);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: "Vazirmatn",system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+  background: linear-gradient(135deg,var(--bg1),var(--bg2));
+  color:#fff;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:12px;
+  min-height:100vh;
+}
+
+/* کارت اصلی */
+.app{
+  width:100%;
+  max-width:460px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+  border-radius:18px;
+  padding:16px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  border:1px solid rgba(255,255,255,0.03);
+}
+
+/* هدر */
+.header{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  justify-content:space-between;
+}
+.title{
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+.logo{
+  width:46px;height:46px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:bold;font-size:18px;
+  box-shadow:0 6px 18px rgba(123,47,247,0.25);
+}
+h1{margin:0;font-size:18px}
+.controls{
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+
+/* دکمه‌ها */
+.btn{
+  background:linear-gradient(180deg,#fff,#ffffff);
+  color:var(--bg2);
+  border:none;
+  padding:8px 12px;
+  border-radius:10px;
+  font-weight:600;
+  cursor:pointer;
+  min-width:44px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+}
+.ghost{
+  background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.06);
+}
+
+/* بخش بازی */
+.game{
+  margin-top:14px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.panel{
+  background:linear-gradient(180deg,var(--glass),var(--glass-2));
+  padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);
+}
+.instructions{font-size:13px;opacity:0.9;margin:0}
+
+/* ورودی و دکمه بزرگ */
+.row{
+  display:flex;gap:8px;margin-top:8px;
+}
+input[type=number], input[type=text]{
+  flex:1;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);
+  background:transparent;color:#fff;font-size:16px;
+  outline:none;
+}
+.bigbtn{
+  flex:0 0 120px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;border:none;padding:12px;border-radius:10px;font-weight:700;cursor:pointer;
+  box-shadow: 0 8px 30px rgba(255,77,109,0.18);
+}
+.bigbtn:active{transform:translateY(2px)}
+
+/* پیام */
+#msg{margin-top:8px;font-size:16px;text-align:center}
+
+/* امتیاز */
+.status{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:8px;
+  font-weight:700;
+}
+
+/* جدول رکورد */
+.leader{
+  margin-top:12px;
+  max-height:220px;
+  overflow:auto;
+  padding:8px;
+  border-radius:10px;
+  background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border:1px solid rgba(255,255,255,0.03);
+}
+.leader table{width:100%;border-collapse:collapse}
+.leader th, .leader td{padding:8px;font-size:14px;text-align:center}
+.leader th{font-size:13px;color:rgba(255,255,255,0.75);font-weight:600}
+.row-even{background:linear-gradient(90deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));border-radius:8px}
+
+/* ریسپانسیو موبایل full-screen style */
+.fullscreen-mode{
+  height:100vh;
+}
+
+/* افکت‌ها */
+.neon{
+  text-shadow: 0 2px 6px rgba(123,47,247,0.6), 0 0 20px rgba(255,77,109,0.12);
+}
+
+/* دکمه‌های کوچک */
+.small{
+  padding:8px 10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.06);
+  color:#fff;font-weight:600;cursor:pointer;
+}
+.small.red{border-color:rgba(255,77,109,0.3)}
+
+/* لینک کپی */
+.copy-info{font-size:12px;margin-top:6px;opacity:0.85}
+
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <div class="header">
+    <div class="title">
+      <div class="logo">GG</div>
+      <div>
+        <h1 class="neon">بازی امتیازی — حدس عدد</h1>
+        <div style="font-size:12px;opacity:0.9">حدس بزن عدد بین ۱ تا ۱۰ — امتیاز بگیر و در جدول باش!</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="small" onclick="goFull()">⤢ فول‌اسکرین</button>
+      <button class="small ghost" onclick="resetAll()">ریست همه</button>
+    </div>
+  </div>
+
+  <div class="game">
+    <div class="panel">
+      <p class="instructions">عدد بین <strong>۱</strong> تا <strong>۱۰</strong> حدس بزن. هر بار که درست حدس زدی +۱ امتیاز می‌گیری و عدد جدید تولید می‌شود.</p>
+
+      <div class="row">
+        <input id="guess" type="number" min="1" max="10" placeholder="عدد را وارد کن">
+        <button class="bigbtn" onclick="check()">🎯 حدس</button>
+      </div>
+
+      <div id="msg"></div>
+
+      <div class="status">
+        <div>امتیاز: <span id="score">0</span></div>
+        <div>بهترین: <span id="best">0</span></div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn ghost" onclick="resetGame()">🔁 ریست بازی</button>
+        <button class="btn" onclick="shareScore()">📤 اشتراک</button>
+        <button class="btn" onclick="showSaveBox()">💾 ثبت رکورد</button>
+      </div>
+
+      <div id="saveBox" style="display:none;margin-top:8px">
+        <div style="display:flex;gap:8px">
+          <input id="playerName" type="text" placeholder="نام خودت..." style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#fff">
+          <button class="btn" onclick="saveScore()">ذخیره</button>
+        </div>
+        <div class="copy-info">نام را وارد کن و ذخیره بزن — رکورد در گوشی شما امن می‌ماند.</div>
+      </div>
+    </div>
+
+    <div class="leader panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>جدول رکورد — ۱۰ برتر</strong>
+        <div>
+          <button class="small" onclick="clearLeaderboard()">پاک کردن جدول</button>
+        </div>
+      </div>
+      <div id="leaderboardContainer" style="margin-top:8px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== داده‌ها و مقداردهی اولیه ===== */
+let target;
+let score = 0;
+let best = parseInt(localStorage.getItem('bestScore')) || 0;
+document.getElementById('best').innerText = best;
+let leaderboard = JSON.parse(localStorage.getItem('leaderboard') || '[]');
+
+function start(){
+  target = Math.floor(Math.random()*10)+1;
+  document.getElementById('guess').value = '';
+  //console.log('target', target);
+}
+start();
+renderLeaderboard();
+
+/* ===== منطق بازی ===== */
+function check(){
+  const gStr = document.getElementById('guess').value;
+  const msg = document.getElementById('msg');
+  const g = Number(gStr);
+  if(!gStr || isNaN(g) || g < 1 || g > 10){
+    msg.innerHTML = '⛔ لطفاً عددی بین ۱ تا ۱۰ وارد کن';
+    return;
+  }
+
+  if(g === target){
+    score++;
+    msg.innerHTML = '🎉 آفرین! درست زدی';
+    start();
+  } else {
+    msg.innerHTML = '❌ اشتباه — دوباره تلاش کن';
+    // می‌تونیم امتیاز منفی هم اعمال کنیم؛ فعلاً نه
+  }
+
+  if(score > best){
+    best = score;
+    localStorage.setItem('bestScore', best);
+    document.getElementById('best').innerText = best;
+  }
+  document.getElementById('score').innerText = score;
+}
+
+/* ===== ریست بازی و همه چیز ===== */
+function resetGame(){
+  score = 0;
+  document.getElementById('score').innerText = score;
+  document.getElementById('msg').innerText = '🔁 بازی ریست شد';
+  start();
+}
+
+function resetAll(){
+  if(confirm('آیا می‌خواهی رکوردها و امتیازها پاک شوند؟')){
+    score = 0;
+    best = 0;
+    leaderboard = [];
+    localStorage.removeItem('bestScore');
+    localStorage.removeItem('leaderboard');
+    document.getElementById('score').innerText = 0;
+    document.getElementById('best').innerText = 0;
+    renderLeaderboard();
+    start();
+  }
+}
+
+/* ===== ذخیره رکورد در جدول ===== */
+function showSaveBox(){
+  document.getElementById('saveBox').style.display = 'block';
+  document.getElementById('playerName').focus();
+}
+
+function saveScore(){
+  const name = document.getElementById('playerName').value.trim() || 'بازیکن';
+  if(score <= 0){
+    alert('امتیاز باید بزرگتر از ۰ باشد تا بتوان آن را ذخیره کرد.');
+    return;
+  }
+  const entry = {name:name, score: score, time: new Date().toISOString()};
+  leaderboard.push(entry);
+  // مرتب‌سازی نزولی و نگه داشتن 10 رکورد برتر
+  leaderboard.sort((a,b)=>b.score - a.score || new Date(a.time) - new Date(b.time));
+  leaderboard = leaderboard.slice(0,10);
+  localStorage.setItem('leaderboard', JSON.stringify(leaderboard));
+  // آپدیت best اگر لازم بود
+  if(score > best){
+    best = score;
+    localStorage.setItem('bestScore', best);
+    document.getElementById('best').innerText = best;
+  }
+  document.getElementById('msg').innerText = '🏁 رکورد ذخیره شد!';
+  document.getElementById('playerName').value = '';
+  document.getElementById('saveBox').style.display = 'none';
+  renderLeaderboard();
+}
+
+/* ===== نمایش جدول رکورد ===== */
+function renderLeaderboard(){
+  const container = document.getElementById('leaderboardContainer');
+  if(leaderboard.length === 0){
+    container.innerHTML = '<div style="text-align:center;opacity:0.9">هنوز رکوردی ثبت نشده</div>';
+    return;
+  }
+  let html = '<table><thead><tr><th>ردیف</th><th>نام</th><th>امتیاز</th></tr></thead><tbody>';
+  leaderboard.forEach((e,i)=>{
+    const rowClass = i%2===0 ? 'row-even' : '';
+    html += `<tr class="${rowClass}"><td>${i+1}</td><td>${escapeHtml(e.name)}</td><td>${e.score}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+/* ===== پاک کردن جدول ===== */
+function clearLeaderboard(){
+  if(confirm('آیا جدول رکورد پاک شود؟')){
+    leaderboard = [];
+    localStorage.removeItem('leaderboard');
+    renderLeaderboard();
+  }
+}
+
+/* ===== اشتراک‌گذاری ===== */
+function shareScore(){
+  const text = `🎮 من در بازی رکورد ${best} گرفتم! بیا رقابت کنیم!`;
+  if(navigator.share){
+    navigator.share({text:text}).catch(()=>{});
+  } else {
+    // fallback: کپی به کلیپ‌بورد
+    copyToClipboard(text);
+    alert('متن رکورد کپی شد — حالا می‌تونی پیست کنی');
+  }
+}
+
+/* ===== فول‌اسکرین ===== */
+function goFull(){
+  const el = document.documentElement;
+  if(el.requestFullscreen){
+    el.requestFullscreen();
+  } else if(el.webkitRequestFullscreen){
+    el.webkitRequestFullscreen();
+  } else {
+    alert('فول‌اسکرین پشتیبانی نمی‌شود یا نیاز به اجازهٔ کاربر دارد.');
+  }
+}
+
+/* ===== ابزارهای کمکی ===== */
+function copyToClipboard(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text);
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    ta.remove();
+  }
+}
+function escapeHtml(unsafe){
+  return unsafe.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+/* ===== قبل از خروج: ذخیره best خودکار (محافظ) ===== */
+window.addEventListener('beforeunload', ()=> {
+  const storedBest = parseInt(localStorage.getItem('bestScore')) || 0;
+  if(best > storedBest){
+    localStorage.setItem('bestScore', best);
+  }
+});
+</script>
+
+</body>
+</html>
